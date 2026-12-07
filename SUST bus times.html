@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SUST bus times</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF0EC;--card:#FFFFFF;--ink:#16231E;--mut:#55645D;--line:#C9D2CC;--pri:#0E5A45;--onpri:#FFFFFF;--hl:#F2B632;--onhl:#2A1F00;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1714;--card:#17221E;--ink:#E8EFEB;--mut:#9DB0A7;--line:#2D3C36;--pri:#5CCBA5;--onpri:#08201A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1714;--card:#17221E;--ink:#E8EFEB;--mut:#9DB0A7;--line:#2D3C36;--pri:#5CCBA5;--onpri:#08201A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible","Hind Siliguri",sans-serif;-webkit-text-size-adjust:100%}
+.bn{font-family:"Hind Siliguri","Atkinson Hyperlegible",sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.01em}
+.sub{margin:4px 0 20px;color:var(--mut);font-size:15px}
+.field{margin-bottom:16px}
+.lbl{display:block;margin-bottom:6px;font-weight:700;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,4),1fr);border:1px solid var(--ink);border-radius:4px;overflow:hidden;background:var(--card)}
+.seg button{min-height:46px;padding:6px 4px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--pri);color:var(--onpri)}
+.seg small{font-weight:400;font-size:14px;margin-left:2px}
+select{width:100%;min-height:50px;padding:8px 12px;border:1px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink);font:inherit;font-size:17px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.trip{margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.trip summary{display:grid;grid-template-columns:76px 1fr 14px;gap:12px;align-items:start;padding:12px 14px;min-height:56px;cursor:pointer;list-style:none}
+.trip summary::-webkit-details-marker{display:none}
+.time{font-size:25px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.time span{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.past .time{color:var(--mut)}
+.ttl{font-weight:700}
+.rel{font-size:15px;color:var(--mut)}
+.meta{margin-top:4px;font-size:14px;color:var(--mut)}
+.next{display:inline-block;margin-left:6px;padding:0 6px;border-radius:3px;background:var(--hl);color:var(--onhl);font-size:13px;font-weight:700;vertical-align:1px}
+.chev{width:8px;height:8px;margin-top:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .15s cubic-bezier(.2,.7,.3,1)}
+.trip[open] .chev{transform:rotate(-135deg)}
+.body{padding:10px 14px 14px;border-top:1px solid var(--line);font-size:15px}
+.body p{margin:0 0 6px}
+.path{display:flex;flex-wrap:wrap;margin:10px 0 6px;padding:0;list-style:none;font-size:15px}
+.path li{padding:1px 0}
+.path li:not(:last-child)::after{content:"\203A";margin:0 7px;color:var(--mut)}
+.path .sel{background:var(--hl);color:var(--onhl);font-weight:700;padding:1px 6px;border-radius:3px}
+.path .inf{color:var(--mut)}
+.legend{font-size:13px;color:var(--mut)}
+.empty{margin:16px 0;padding:16px;border:1px dashed var(--line);border-radius:6px;color:var(--mut)}
+.notes{margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+.notes summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.notes h3{margin:12px 0 2px;font-size:15px}
+.notes p{margin:0;font-size:15px;color:var(--mut)}
+@media (min-width:700px){h1{font-size:34px}.wrap{padding-top:40px}}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>SUST bus times</h1>
+  <p class="sub bn">শাবিপ্রবি বাস সময়সূচী. Effective 8 Dec 2026.</p>
+
+  <div class="field">
+    <span class="lbl" id="l-who">I am a</span>
+    <div class="seg" id="who" role="group" aria-labelledby="l-who"></div>
+  </div>
+  <div class="field">
+    <label class="lbl" for="stop">My stop</label>
+    <select id="stop"></select>
+  </div>
+  <div class="field">
+    <div class="seg" id="dir" role="group" aria-label="Direction" style="--n:2"></div>
+  </div>
+
+  <p class="legend">Times are when each bus leaves its starting point. Tap a trip to see its stops.</p>
+  <div id="list" aria-live="polite"></div>
+
+  <details class="notes">
+    <summary>Transport office notes</summary>
+    <h3 class="bn">BRTC Double-Decker (ছাত্র/ছাত্রীদের জন্য)</h3>
+    <p class="bn">অফিসের নির্দেশক্রমে যেকোনো সময় গাড়ি চলাচলের রোস্টার পরিবর্তন করা হতে পারে। প্রয়োজনে চালকগণকে অফিসের নির্দেশনা অনুযায়ী যেকোনো ট্রিপ পরিচালনা করতে হবে।</p>
+    <h3 class="bn">Student and staff buses (ছাত্র/ছাত্রী ও স্টাফ)</h3>
+    <p class="bn">অফিস খোলার দিনে ক্লাস বন্ধ থাকলে শুধুমাত্র একটি বাস চলাচল করবে (টিলাগড় থেকে সকাল ৮:২৫, সকাল ৯:২৫ এবং ক্যাম্পাস থেকে দুপুর ১:১০, বিকাল ৫:১৫)। বিকাল ৫:১৫ মিনিটের নাইওরপুলের দুটি গাড়ি সহ মোট তিনটি গাড়ি লাইব্রেরি ট্রিপ প্রদান করবে এবং পর্যায়ক্রমে গাড়ি পরিবর্তন হবে।</p>
+    <h3 class="bn">Teachers and officers minibus (শিক্ষক ও কর্মকর্তা)</h3>
+    <p class="bn">অফিসের নির্দেশক্রমে যেকোনো সময় গাড়ি চলাচলের রোস্টার পরিবর্তন করা হতে পারে। ক্লাস বন্ধের দিন ও অফিস চলাকালীন সময়ে দুপুর ১২:১০ এবং বিকাল ৪:১০ মিনিটের ট্রিপ বন্ধ থাকবে। পর্যায়ক্রমে একটি মিনিবাস সন্ধ্যা ৬:৩০ মিনিটে চৌহাট্টা থেকে ক্যাম্পাসের উদ্দেশ্যে ছেড়ে আসবে এবং বিশ্ববিদ্যালয় ক্লাব থেকে রাত ৯:৪৫ মিনিটে লাইব্রেরি/ক্লাব ট্রিপ পরিচালনা করবে।</p>
+  </details>
+</main>
+
+<script>
+const STOPS = ["Akhalia|আখালিয়া","Amberkhana|আম্বরখানা","Baluchar|বালুচর","Bandar Point|বন্দর পয়েন্ট","Campus|ক্যাম্পাস","Chouhatta|চৌহাট্টা","Court Point|কোর্ট পয়েন্ট","Darshan Deuri|দর্শন দেউড়ি","Eidgah|ঈদগাহ","Fazil Chist|ফাজিল চিশত","Hatim Ali School|হাতিম আলী স্কুল","Jail Road|জেল রোড","Kadamtali|কদমতলী","Kalibari Road|কালিবাড়ি রাস্তার মুখ","Keane Bridge|কিন ব্রিজ","Kolbakhani|কলবাখানী","Kumarpara|কুমারপাড়া","Lakkatura|লাক্কাতুরা","Lamabazar|লামাবাজার","Lamapara|লামাপাড়া","London Road|লন্ডনী রোড","Madina Market|মদিনা মার্কেট","Main Gate|মেইন গেইট","Mejortila|মেজরটিলা","Mirabazar|মিরাবাজার","Mirer Moydan|মিরের ময়দান","Mount Adora|মাউন্ট এডোরা","Naiorpul|নাইওরপুল","Nayasarak|নয়াসড়ক","Osmani Shishu Uddan|ওসমানী শিশু উদ্যান","Pathantula|পাঠানটুলা","Ragib Ali Road|রাগিব আলী রাস্তার মুখ","Rikabi Bazar|রিকাবী বাজার","Shahporan|শাহপরাণ","Sheikhghat|শেখঘাট","Shibganj|শিবগঞ্জ","Subid Bazar|সুবিদ বাজার","Supply|সাপ্লাই","Surma R/A|সুরমা আ/এ","Taltola|তালতলা","TB Gate|টি.বি গেইট","Tilagor|টিলাগড়","Topobon|তপোবন","Zindabazar|জিন্দাবাজার"];
+const S = {};
+STOPS.forEach(s => { const [en, bn] = s.split("|"); S[en.toLowerCase().replace("r/a", "ra").replace(/ /g, "_")] = { en, bn }; });
+
+const BUS = {a:"ঢাকা মেট্রো ব ১১-৬২১৫",b:"ঢাকা মেট্রো ব ১১-৫৮৫১",c:"ঢাকা মেট্রো ব ১১-৫৮৯৯",d:"বিআরটিসি (৪র্থ বাস)",e:"বিআরটিসি (৫ম বাস)",
+f:"সি.মে.স ১১-০০২৩",g:"সিলেট স ১১-০০০৪",h:"সিলেট চ ০৮-০০০১",i:"সি.মে.স ১১-০০০২",j:"সিলেট চ ০৮-০০০৩",k:"সি.মে.স ১১-০০২২",l:"সি.মে.স ১১-০০০৩",m:"সি.মে.স ১১-০০১৩",n:"সি.মে.স ১১-০০১৪",o:"সি.মে.স ১১-০০০১",p:"সিলেট স ১১-০০১১",q:"সিলেট স ১১-০০০৯",r:"সি.মে.স ১১-০০০৪",
+s:"A/C মিনিবাস ঝ ১১-০০১২",t:"A/C মিনিবাস ঝ ১১-০০০৯",u:"A/C মিনিবাস ঝ ১১-০০০৮",v:"A/C মিনিবাস ঝ ১১-০০১১",w:"A/C মিনিবাস ঝ ১১-০০১০",x:"মিনিবাস ঝ ১১-০০০২",y:"মিনিবাস ঝ ১১-০০০১",z:"মিনিবাস ঝ ১১-০০০৪"};
+const LBL = {b:"BRTC double-decker",s:"Students and staff",f:"Staff only",t:"Teachers",o:"Officers",x:"Teachers and officers"};
+const WHO = {student:["b","s"],staff:["s","f"],teacher:["t","x"],officer:["o","x"]};
+const WHO_NAME = {student:"Student",staff:"Staff",teacher:"Teacher",officer:"Officer"};
+
+const W = "campus main_gate topobon surma_ra mount_adora kalibari_road madina_market ragib_ali_road pathantula london_road subid_bazar";
+const Wr = "subid_bazar london_road pathantula ragib_ali_road madina_market kalibari_road mount_adora surma_ra topobon main_gate campus";
+const R = {
+T1:"tilagor hatim_ali_school lamapara shibganj mirabazar naiorpul kumarpara eidgah kolbakhani supply amberkhana darshan_deuri fazil_chist subid_bazar london_road pathantula ragib_ali_road madina_market mount_adora surma_ra topobon main_gate campus",
+N1:"naiorpul jail_road nayasarak chouhatta rikabi_bazar mirer_moydan $Wr",
+E1:"eidgah kolbakhani supply amberkhana darshan_deuri fazil_chist $Wr",
+F1:"$W fazil_chist darshan_deuri amberkhana supply kolbakhani eidgah tb_gate baluchar tilagor naiorpul campus",
+F2:"$W fazil_chist darshan_deuri amberkhana chouhatta rikabi_bazar campus",
+F3:"campus main_gate surma_ra mount_adora kalibari_road madina_market ragib_ali_road pathantula london_road subid_bazar fazil_chist darshan_deuri amberkhana supply kolbakhani eidgah tb_gate baluchar tilagor naiorpul",
+F4:"$W mirer_moydan rikabi_bazar chouhatta nayasarak kumarpara naiorpul~",
+F5:"$W mirer_moydan rikabi_bazar chouhatta nayasarak kumarpara naiorpul",
+F6:"$W fazil_chist darshan_deuri amberkhana supply kolbakhani eidgah~",
+F7:"$W fazil_chist darshan_deuri amberkhana chouhatta rikabi_bazar subid_bazar pathantula madina_market akhalia campus",
+F8:"$W fazil_chist darshan_deuri amberkhana chouhatta rikabi_bazar subid_bazar campus",
+F9:"$W fazil_chist darshan_deuri amberkhana supply kolbakhani eidgah tb_gate baluchar tilagor naiorpul kumarpara eidgah amberkhana subid_bazar campus",
+F10:"$W fazil_chist darshan_deuri amberkhana chouhatta rikabi_bazar $Wr",
+NB:"naiorpul jail_road nayasarak chouhatta rikabi_bazar subid_bazar campus",
+TA:"tilagor shibganj naiorpul kumarpara eidgah amberkhana subid_bazar campus",
+ES:"eidgah amberkhana subid_bazar campus",
+LS:"lakkatura amberkhana subid_bazar campus",
+FA:"campus amberkhana eidgah baluchar tilagor shibganj naiorpul kumarpara chouhatta rikabi_bazar campus",
+FB:"campus subid_bazar rikabi_bazar chouhatta kumarpara naiorpul jail_road chouhatta rikabi_bazar campus",
+FC:"campus subid_bazar rikabi_bazar chouhatta kumarpara naiorpul jail_road amberkhana campus",
+FD:"campus madina_market subid_bazar amberkhana chouhatta rikabi_bazar subid_bazar madina_market campus",
+KD:"kadamtali naiorpul kumarpara chouhatta rikabi_bazar subid_bazar campus",
+KM:"kadamtali naiorpul kumarpara chouhatta rikabi_bazar subid_bazar madina_market campus",
+KL:"campus madina_market amberkhana lakkatura campus",
+KT:"campus subid_bazar rikabi_bazar chouhatta kumarpara naiorpul kadamtali~",
+ME:"campus madina_market amberkhana eidgah campus",
+MC:"campus madina_market amberkhana chouhatta rikabi_bazar subid_bazar campus",
+P1:"campus subid_bazar amberkhana chouhatta rikabi_bazar madina_market campus",
+SA:"campus subid_bazar amberkhana chouhatta rikabi_bazar subid_bazar campus",
+QT:"campus amberkhana eidgah kumarpara naiorpul shibganj tilagor campus",
+K7:"campus subid_bazar rikabi_bazar chouhatta kumarpara naiorpul kadamtali campus"
+};
+
+// category | bus | time | route | left campus | extra time | note
+const DATA = `
+b|a|8:25 AM|T1
+b|a|9:25 AM|T1|8:50 AM
+b|a|1:10 PM|F1
+b|a|4:10 PM|F2
+b|a|5:15 PM|F3
+b|b|8:30 AM|N1
+b|b|9:30 AM|N1|8:50 AM
+b|b|1:10 PM|F4
+b|b|4:10 PM|F2
+b|b|5:15 PM|F5
+b|c|9:35 AM|E1
+b|c|1:10 PM|F6
+b|c|4:10 PM|F6
+b|c|5:15 PM|F6
+b|c|7:10 PM|F7
+b|d|9:30 AM|N1
+b|d|1:10 PM|F4
+b|d|4:10 PM|F6
+b|d|5:15 PM|F8
+b|d|7:10 PM|F9
+b|e|9:25 AM|T1
+b|e|1:10 PM|F1
+b|e|4:10 PM|F6
+b|e|5:15 PM|F10
+b|e|7:10 PM|F7
+s|f|8:25 AM|TA|7:40 AM
+s|f|1:10 PM|FA
+s|f|5:15 PM|FA
+s|g|8:25 AM|TA|7:40 AM
+s|g|1:10 PM|FA
+s|g|5:15 PM|FA
+s|h|8:30 AM|NB|7:50 AM
+s|h|1:10 PM|FB
+s|h|5:15 PM|FC||Leaves Amberkhana at 6:30 PM|Library trip
+s|h|8:10 PM|FD
+s|i|8:30 AM|NB|7:50 AM
+s|i|1:10 PM|FB
+s|i|5:15 PM|FC||Leaves Amberkhana at 6:30 PM|Library trip
+s|i|8:10 PM|FD
+s|j|8:30 AM|osmani_shishu_uddan bandar_point court_point taltola sheikhghat rikabi_bazar subid_bazar campus|7:45 AM
+s|j|9:35 AM|eidgah amberkhana subid_bazar madina_market campus|9:00 AM
+s|j|5:15 PM|campus madina_market subid_bazar rikabi_bazar lamabazar sheikhghat taltola court_point keane_bridge campus
+s|k|8:35 AM|LS|7:45 AM
+s|k|1:10 PM|KL
+s|k|5:15 PM|KL
+s|l|8:25 AM|KM|7:50 AM
+s|l|9:35 AM|ES|8:50 AM
+s|l|5:15 PM|KT
+s|m|7:30 AM|NB|7:00 AM
+s|m|9:25 AM|TA|8:50 AM
+s|m|5:15 PM|MC
+s|m|8:10 PM|FD
+f|n|8:30 AM|KD|7:50 AM
+s|n|1:10 PM|ME
+f|n|5:10 PM|KT
+s|o|8:35 AM|ES|7:50 AM
+s|o|1:10 PM|SA
+s|o|5:15 PM|ME
+s|p|7:25 AM|TA|7:00 AM
+s|p|9:35 AM|LS|8:50 AM
+s|p|5:15 PM|P1
+f|q|8:30 AM|tilagor naiorpul kumarpara chouhatta amberkhana subid_bazar campus|7:45 AM
+s|q|9:35 AM|ES|9:00 AM
+f|q|5:10 PM|QT
+s|r|8:35 AM|ES|8:00 AM
+s|r|9:30 AM|NB|8:50 AM
+s|r|5:15 PM|MC
+t|s|7:30 AM|campus subid_bazar amberkhana eidgah baluchar tilagor shahporan tilagor baluchar eidgah amberkhana campus||Leaves Shahporan at 8:20 AM
+t|s|12:10 PM|campus subid_bazar amberkhana chouhatta rikabi_bazar subid_bazar madina_market campus|||Via চেতনা'৭১. Off when classes are closed
+t|s|5:10 PM|campus amberkhana eidgah baluchar tilagor shahporan campus
+t|t|7:30 AM|campus subid_bazar rikabi_bazar chouhatta naiorpul tilagor naiorpul jail_road zindabazar chouhatta rikabi_bazar subid_bazar campus||Leaves Tilagor at 8:25 AM
+t|t|1:10 PM|K7
+t|t|5:10 PM|K7
+t|u|8:35 AM|ES|7:50 AM
+t|u|1:10 PM|campus amberkhana eidgah kumarpara naiorpul shibganj tilagor baluchar eidgah amberkhana campus
+t|u|5:10 PM|QT
+o|v|8:25 AM|kadamtali naiorpul kumarpara eidgah amberkhana subid_bazar campus|7:30 AM
+t|v|9:25 AM|tilagor naiorpul jail_road zindabazar chouhatta rikabi_bazar subid_bazar campus|8:50 AM
+o|v|5:10 PM|KT
+o|w|8:25 AM|tilagor naiorpul jail_road nayasarak chouhatta rikabi_bazar subid_bazar campus|7:30 AM
+t|w|9:25 AM|tilagor baluchar eidgah amberkhana subid_bazar campus|8:50 AM
+o|w|5:10 PM|campus amberkhana eidgah naiorpul shibganj tilagor campus
+o|x|8:20 AM|shahporan mejortila tilagor baluchar eidgah amberkhana campus|7:30 AM
+x|x|9:35 AM|LS|8:50 AM
+t|x|1:10 PM|campus subid_bazar amberkhana chouhatta rikabi_bazar subid_bazar madina_market campus
+o|x|5:10 PM|campus amberkhana eidgah baluchar tilagor mejortila shahporan campus|||Via চেতনা'৭১
+t|y|7:30 AM|campus subid_bazar rikabi_bazar chouhatta kadamtali naiorpul kumarpara eidgah amberkhana subid_bazar campus||Leaves Kadamtali at 8:25 AM
+t|y|4:10 PM|campus madina_market amberkhana chouhatta rikabi_bazar campus|||Via চেতনা'৭১. Off when classes are closed
+t|y|5:30 PM|campus madina_market amberkhana chouhatta amberkhana campus||Leaves Chouhatta at 6:30 PM
+x|y|9:45 PM|campus amberkhana chouhatta rikabi_bazar subid_bazar campus|||Club and library trip
+x|z|7:25 AM|tilagor naiorpul jail_road zindabazar chouhatta amberkhana subid_bazar campus|7:00 AM
+o|z|8:00 AM|campus subid_bazar rikabi_bazar chouhatta amberkhana lakkatura amberkhana campus||Leaves Lakkatura at 8:35 AM
+o|z|5:10 PM|campus madina_market amberkhana lakkatura campus|||Via গোলচত্বর
+`;
+
+// Stops the bus passes between two listed stops but the notice does not name
+const SPINE = ["subid_bazar","ragib_ali_road","pathantula","kalibari_road","madina_market","topobon","mount_adora","akhalia","surma_ra","main_gate","campus"];
+const PAIRS = {};
+[["naiorpul tilagor","mirabazar lamapara shibganj hatim_ali_school"],["tilagor shahporan","mejortila"],["amberkhana eidgah","supply kolbakhani"],["amberkhana subid_bazar","darshan_deuri fazil_chist"],["chouhatta court_point","zindabazar bandar_point"],["court_point kadamtali","keane_bridge"],["chouhatta subid_bazar","mirer_moydan"],["rikabi_bazar subid_bazar","mirer_moydan"]]
+.forEach(([k, v]) => { const [a, b] = k.split(" "), m = v.split(" "); PAIRS[a + ">" + b] = m; PAIRS[b + ">" + a] = [...m].reverse(); });
+
+function expand(s) {
+  const listed = new Set(s), out = [];
+  s.forEach((c, i) => {
+    if (!out.length || out[out.length - 1].id !== c) out.push({ id: c, inf: false });
+    const n = s[i + 1];
+    if (!n) return;
+    let mid = PAIRS[c + ">" + n] || [];
+    const x = SPINE.indexOf(c), y = SPINE.indexOf(n);
+    if (x > -1 && y > -1 && Math.abs(x - y) > 1) {
+      mid = []; const d = x < y ? 1 : -1;
+      for (let k = x + d; k !== y; k += d) mid.push(SPINE[k]);
+    }
+    mid.forEach(m => { if (out[out.length - 1].id !== m) out.push({ id: m, inf: !listed.has(m) }); });
+  });
+  return out;
+}
+
+const TRIPS = DATA.trim().split("\n").map(line => {
+  const [cat, bus, time, route, left = "", extra = "", note = ""] = line.split("|");
+  let s = (R[route] || route).replace(/\$Wr/g, Wr).replace(/\$W/g, W).split(" ");
+  const loop = s[s.length - 1].endsWith("~");
+  if (loop) s[s.length - 1] = s[s.length - 1].slice(0, -1);
+  const outward = s.slice();
+  const full = loop ? s.concat(s.slice(0, -1).reverse()) : s;
+  const m = time.match(/(\d+):(\d+) (AM|PM)/);
+  const min = (+m[1] % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + +m[2];
+  const dir = full[0] === "campus" ? "from" : "to";
+  return { cat, bus, time, min, dir, left, extra, note, loop,
+    returns: dir === "from" && full[full.length - 1] === "campus",
+    full: expand(full), shown: expand(loop ? outward : full) };
+});
+
+const st = { who: "student", stop: "amberkhana", dir: "to" };
+try {
+  const saved = JSON.parse(localStorage.getItem("sustbus") || "{}");
+  if (WHO[saved.who]) st.who = saved.who;
+  if (S[saved.stop]) st.stop = saved.stop;
+} catch (e) {}
+
+const $ = id => document.getElementById(id);
+const nowMins = () => { const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })); return d.getHours() * 60 + d.getMinutes(); };
+
+function tripHtml(t, tag, past) {
+  const origin = S[t.shown[0].id].en;
+  const title = t.dir === "to" ? "Leaves " + origin : "Leaves campus";
+  let rel;
+  if (t.dir === "to") rel = st.stop === t.shown[0].id ? "Starts at your stop" : st.stop === "campus" ? "Arrives at campus" : "Passes your stop after " + origin;
+  else rel = st.stop === "campus" ? "Starts at campus" : "Passes your stop after campus";
+  const [num, ap] = t.time.split(" ");
+  const facts = [
+    t.left && "Left campus at " + t.left,
+    t.extra,
+    t.note,
+    t.loop ? "Returns to campus the same way" : t.returns ? "Returns to campus" : ""
+  ].filter(Boolean).map(f => "<p>" + f + "</p>").join("");
+  const path = t.shown.map(p => `<li class="${p.id === st.stop ? "sel" : p.inf ? "inf" : ""}">${S[p.id].en}</li>`).join("");
+  return `<details class="trip${past ? " past" : ""}">
+    <summary>
+      <div class="time">${num}<span>${ap}</span></div>
+      <div><div class="ttl">${title}${tag}</div><div class="rel">${rel}</div><div class="meta">${LBL[t.cat]}</div></div>
+      <i class="chev"></i>
+    </summary>
+    <div class="body">
+      <p class="bn"><strong>${BUS[t.bus]}</strong></p>${facts}
+      <ol class="path">${path}</ol>
+      <p class="legend">Grey stops are on the road between listed stops.</p>
+    </div></details>`;
+}
+
+function render() {
+  const cats = WHO[st.who];
+  const match = d => TRIPS.filter(t => t.dir === d && cats.includes(t.cat) && t.full.some(p => p.id === st.stop)).sort((a, b) => a.min - b.min);
+  const lists = { to: match("to"), from: match("from") };
+  $("who").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === st.who));
+  $("dir").innerHTML = ["to", "from"].map(d => `<button type="button" data-v="${d}" aria-pressed="${st.dir === d}">${d === "to" ? "To campus" : "From campus"}<small>(${lists[d].length})</small></button>`).join("");
+  const list = lists[st.dir], now = nowMins();
+  let marked = false;
+  $("list").innerHTML = list.length ? list.map(t => {
+    const past = t.min < now;
+    let tag = "";
+    if (!past && !marked) { tag = '<span class="next">Next</span>'; marked = true; }
+    return tripHtml(t, tag, past);
+  }).join("") : `<p class="empty">No ${WHO_NAME[st.who].toLowerCase()} buses ${st.dir === "to" ? "to" : "from"} campus pass ${S[st.stop].en}. Try another stop, direction or group.</p>`;
+  try { localStorage.setItem("sustbus", JSON.stringify({ who: st.who, stop: st.stop })); } catch (e) {}
+}
+
+$("who").innerHTML = Object.keys(WHO).map(k => `<button type="button" data-v="${k}">${WHO_NAME[k]}</button>`).join("");
+$("stop").innerHTML = Object.keys(S).map(id => `<option value="${id}">${S[id].en} (${S[id].bn})</option>`).join("");
+$("stop").value = st.stop;
+$("stop").addEventListener("change", e => { st.stop = e.target.value; render(); });
+$("who").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.who = b.dataset.v; render(); } });
+$("dir").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.dir = b.dataset.v; render(); } });
+render();
+</script>
+</body>
+</html>
