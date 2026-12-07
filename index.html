@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head>x
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SUST bus times</title>
@@ -49,6 +49,8 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
 .path .inf{color:var(--mut)}
 .legend{font-size:13px;color:var(--mut)}
 .empty{margin:16px 0;padding:16px;border:1px dashed var(--line);border-radius:6px;color:var(--mut)}
+.tabs{margin-bottom:20px}
+[hidden]{display:none!important}
 .notes{margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
 .notes summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .notes h3{margin:12px 0 2px;font-size:15px}
@@ -62,20 +64,34 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
   <h1>SUST bus times</h1>
   <p class="sub bn">শাবিপ্রবি বাস সময়সূচী. Effective 8 Dec 2026.</p>
 
-  <div class="field">
-    <span class="lbl" id="l-who">I am a</span>
-    <div class="seg" id="who" role="group" aria-labelledby="l-who"></div>
-  </div>
-  <div class="field">
-    <label class="lbl" for="stop">My stop</label>
-    <select id="stop"></select>
-  </div>
-  <div class="field">
-    <div class="seg" id="dir" role="group" aria-label="Direction" style="--n:2"></div>
+  <div class="seg tabs" id="tabs" role="tablist" aria-label="Sections" style="--n:2">
+    <button type="button" role="tab" data-tab="all" aria-selected="true" aria-pressed="true">All buses<small id="all-buses-cnt"></small></button>
+    <button type="button" role="tab" data-tab="stop" aria-selected="false" aria-pressed="false">By stop</button>
   </div>
 
-  <p class="legend">Times are when each bus leaves its starting point. Tap a trip to see its stops.</p>
-  <div id="list" aria-live="polite"></div>
+  <!-- SECTION 1: ALL BUSES OVER TIME (DEFAULT) -->
+  <section id="sec-all" role="tabpanel" aria-label="All buses">
+    <p class="legend">All buses listed chronologically over the day. Tap a bus to reveal its schedule and stops.</p>
+    <div id="all-buses-list" aria-live="polite"></div>
+  </section>
+
+  <!-- SECTION 2: STOP & ROLE FINDER -->
+  <section id="sec-stop" role="tabpanel" aria-label="Find buses by stop" hidden>
+    <div class="field">
+      <span class="lbl" id="l-who">I am a</span>
+      <div class="seg" id="who" role="group" aria-labelledby="l-who"></div>
+    </div>
+    <div class="field">
+      <label class="lbl" for="stop">My stop</label>
+      <select id="stop"></select>
+    </div>
+    <div class="field">
+      <div class="seg" id="dir" role="group" aria-label="Direction" style="--n:2"></div>
+    </div>
+
+    <p class="legend">Times are when each bus leaves its starting point. Tap a trip to see its stops.</p>
+    <div id="list" aria-live="polite"></div>
+  </section>
 
   <details class="notes">
     <summary>Transport office notes</summary>
@@ -97,6 +113,7 @@ const BUS = {a:"ঢাকা মেট্রো ব ১১-৬২১৫",b:"ঢ�
 f:"সি.মে.স ১১-০০২৩",g:"সিলেট স ১১-০০০৪",h:"সিলেট চ ০৮-০০০১",i:"সি.মে.স ১১-০০০২",j:"সিলেট চ ০৮-০০০৩",k:"সি.মে.স ১১-০০২২",l:"সি.মে.স ১১-০০০৩",m:"সি.মে.স ১১-০০১৩",n:"সি.মে.স ১১-০০১৪",o:"সি.মে.স ১১-০০০১",p:"সিলেট স ১১-০০১১",q:"সিলেট স ১১-০০০৯",r:"সি.মে.স ১১-০০০৪",
 s:"A/C মিনিবাস ঝ ১১-০০১২",t:"A/C মিনিবাস ঝ ১১-০০০৯",u:"A/C মিনিবাস ঝ ১১-০০০৮",v:"A/C মিনিবাস ঝ ১১-০০১১",w:"A/C মিনিবাস ঝ ১১-০০১০",x:"মিনিবাস ঝ ১১-০০০২",y:"মিনিবাস ঝ ১১-০০০১",z:"মিনিবাস ঝ ১১-০০০৪"};
 const LBL = {b:"BRTC double-decker",s:"Students and staff",f:"Staff only",t:"Teachers",o:"Officers",x:"Teachers and officers"};
+const CAT_ORD = {b:1,s:2,f:3,t:4,o:5,x:6};
 const WHO = {student:["b","s"],staff:["s","f"],teacher:["t","x"],officer:["o","x"]};
 const WHO_NAME = {student:"Student",staff:"Staff",teacher:"Teacher",officer:"Officer"};
 
@@ -271,7 +288,7 @@ const TRIPS = DATA.trim().split("\n").map(line => {
     full: expand(full), shown: expand(loop ? outward : full) };
 });
 
-const st = { who: "student", stop: "amberkhana", dir: "to" };
+const st = { tab: "all", who: "student", stop: "amberkhana", dir: "to" };
 try {
   const saved = JSON.parse(localStorage.getItem("sustbus") || "{}");
   if (WHO[saved.who]) st.who = saved.who;
@@ -308,13 +325,69 @@ function tripHtml(t, tag, past) {
     </div></details>`;
 }
 
+function allBusTripHtml(t, tag, past) {
+  const origin = S[t.shown[0].id].en;
+  const dest = S[t.shown[t.shown.length - 1].id].en;
+  const routeSummary = t.dir === "to"
+    ? `To campus from ${origin}`
+    : `From campus toward ${dest}`;
+  const scheduleHeadline = t.dir === "to"
+    ? `Leaves ${origin} at ${t.time}`
+    : `Leaves campus at ${t.time}`;
+  const [num, ap] = t.time.split(" ");
+  const facts = [
+    scheduleHeadline,
+    t.left && "Left campus at " + t.left,
+    t.extra,
+    t.note,
+    t.loop ? "Returns to campus the same way" : t.returns ? "Returns to campus" : ""
+  ].filter(Boolean).map(f => "<p>" + f + "</p>").join("");
+  const path = t.shown.map(p => `<li class="${p.inf ? "inf" : ""}">${S[p.id].en}</li>`).join("");
+  return `<details class="trip${past ? " past" : ""}">
+    <summary>
+      <div class="time">${num}<span>${ap}</span></div>
+      <div><div class="ttl bn">${BUS[t.bus]}${tag}</div><div class="rel">${routeSummary}</div><div class="meta">${LBL[t.cat]}</div></div>
+      <i class="chev"></i>
+    </summary>
+    <div class="body">
+      ${facts}
+      <ol class="path">${path}</ol>
+      <p class="legend">Grey stops are on the road between listed stops.</p>
+    </div></details>`;
+}
+
+function renderAllBuses(now) {
+  const sorted = [...TRIPS].sort((a, b) => (a.min - b.min) || (CAT_ORD[a.cat] - CAT_ORD[b.cat]));
+  $("all-buses-cnt").textContent = `(${sorted.length})`;
+  let marked = false;
+  $("all-buses-list").innerHTML = sorted.map(t => {
+    const past = t.min < now;
+    let tag = "";
+    if (!past && !marked) { tag = '<span class="next">Next</span>'; marked = true; }
+    return allBusTripHtml(t, tag, past);
+  }).join("");
+}
+
+function setTab(tab) {
+  st.tab = tab;
+  $("sec-all").hidden = tab !== "all";
+  $("sec-stop").hidden = tab !== "stop";
+  $("tabs").querySelectorAll("button").forEach(b => {
+    const active = b.dataset.tab === tab;
+    b.setAttribute("aria-selected", active);
+    b.setAttribute("aria-pressed", active);
+  });
+}
+
 function render() {
+  const now = nowMins();
+  renderAllBuses(now);
   const cats = WHO[st.who];
   const match = d => TRIPS.filter(t => t.dir === d && cats.includes(t.cat) && t.full.some(p => p.id === st.stop)).sort((a, b) => a.min - b.min);
   const lists = { to: match("to"), from: match("from") };
   $("who").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === st.who));
   $("dir").innerHTML = ["to", "from"].map(d => `<button type="button" data-v="${d}" aria-pressed="${st.dir === d}">${d === "to" ? "To campus" : "From campus"}<small>(${lists[d].length})</small></button>`).join("");
-  const list = lists[st.dir], now = nowMins();
+  const list = lists[st.dir];
   let marked = false;
   $("list").innerHTML = list.length ? list.map(t => {
     const past = t.min < now;
@@ -331,6 +404,8 @@ $("stop").value = st.stop;
 $("stop").addEventListener("change", e => { st.stop = e.target.value; render(); });
 $("who").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.who = b.dataset.v; render(); } });
 $("dir").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.dir = b.dataset.v; render(); } });
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTab(b.dataset.tab); });
+setTab("all");
 render();
 </script>
 </body>
