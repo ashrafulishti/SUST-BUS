@@ -3,39 +3,63 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#DDE6DA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1F18" media="(prefers-color-scheme: dark)">
 <title>SUST bus times</title>
 <meta name="claude:search" content="Bus timetable for Shahjalal University of Science and Technology (SUST), Sylhet. Lists every campus bus by time, buses by stop and student type, and special vacation trips to Kadamtali bus and railway station with the train each bus connects to. Also known as shabiprobi bus schedule.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EDF0EC;--card:#FFFFFF;--ink:#16231E;--mut:#55645D;--line:#C9D2CC;--pri:#0E5A45;--onpri:#FFFFFF;--hl:#F2B632;--onhl:#2A1F00;color-scheme:light;
+:root{--bg:#EEEADE;--card:#FBF9F3;--ink:#1A241F;--mut:#56625B;--line:#D6D0C0;--bd:rgba(20,30,25,.09);--pri:#0E5A45;--onpri:#FBF9F3;--hl:#F2B632;--onhl:#2A1F00;--band:#DDE6DA;--sh:0 1px 2px rgba(0,0,0,.04),0 8px 24px -4px rgba(0,0,0,.06);color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1714;--card:#17221E;--ink:#E8EFEB;--mut:#9DB0A7;--line:#2D3C36;--pri:#5CCBA5;--onpri:#08201A;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0F1714;--card:#17221E;--ink:#E8EFEB;--mut:#9DB0A7;--line:#2D3C36;--pri:#5CCBA5;--onpri:#08201A;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1512;--card:#17211D;--ink:#E8EFEB;--mut:#9DB0A7;--line:#2D3C36;--bd:rgba(255,255,255,.09);--pri:#5CCBA5;--onpri:#08201A;--band:#0A1F18;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1512;--card:#17221E;--ink:#E8EFEB;--mut:#9DB0A7;--line:#2D3C36;--bd:rgba(255,255,255,.09);--pri:#5CCBA5;--onpri:#08201A;--band:#0A1F18;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible","Hind Siliguri",sans-serif;-webkit-text-size-adjust:100%}
-.bn{font-family:"Hind Siliguri","Atkinson Hyperlegible",sans-serif}
-.wrap{max-width:680px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
-h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.01em}
-.sub{margin:4px 0 20px;color:var(--mut);font-size:15px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Siliguri",sans-serif;-webkit-text-size-adjust:100%}
+.bn{font-family:"Hind Siliguri",sans-serif}
+.page{max-width:1100px;margin:0 auto}
+.hero{container-type:inline-size;
+background:radial-gradient(120% 90% at 100% 0%,rgba(242,182,50,.08),transparent 60%),var(--band);color:var(--ink);border-bottom:1px solid var(--bd);
+padding:28px max(16px,env(safe-area-inset-right,0px),calc((100% - 720px)/2)) 24px max(16px,env(safe-area-inset-left,0px),calc((100% - 720px)/2))}
+.hero>*{animation:in .3s cubic-bezier(.16,1,.3,1) both}
+.hero>:nth-child(2){animation-delay:60ms}.hero>:nth-child(3){animation-delay:120ms}.hero>:nth-child(4){animation-delay:180ms}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stage{padding:20px max(16px,env(safe-area-inset-right,0px),calc((100% - 720px)/2)) 40px max(16px,env(safe-area-inset-left,0px),calc((100% - 720px)/2))}
+.trip,section{scroll-margin:12px}
+h1{margin:0;font:700 28px/1.1 "Fraunces",serif;font-size:min(34px,12.5cqw);letter-spacing:-.025em;white-space:nowrap}
+.sub{margin:6px 0 20px;color:var(--mut);font-size:13px;font-size:min(15px,4.3cqw);white-space:nowrap}
 .field{margin-bottom:16px}
 .lbl{display:block;margin-bottom:6px;font-weight:700;font-size:15px}
-.seg{display:grid;grid-template-columns:repeat(var(--n,4),1fr);border:1px solid var(--ink);border-radius:4px;overflow:hidden;background:var(--card)}
-.seg button{min-height:46px;padding:6px 4px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.seg{display:grid;grid-template-columns:repeat(var(--n,4),1fr);border:1px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--card)}
+.seg button{min-height:46px;padding:6px 2px;min-width:0;white-space:nowrap;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:clamp(12px,3.7vw,15px);cursor:pointer;transition:background .15s,transform .1s}
 .seg button:first-child{border-left:0}
-.seg button[aria-pressed="true"]{background:var(--pri);color:var(--onpri)}
-.seg small{font-weight:400;font-size:14px;margin-left:2px}
-select{width:100%;min-height:50px;padding:8px 12px;border:1px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink);font:inherit;font-size:17px}
-button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
-.trip{margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
-.trip summary{display:grid;grid-template-columns:76px 1fr 14px;gap:12px;align-items:start;padding:12px 14px;min-height:56px;cursor:pointer;list-style:none}
+@media (hover:hover){.seg button:hover{background:color-mix(in srgb,var(--pri) 10%,transparent)}}
+.seg button:active{transform:scale(.98)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.seg button[aria-pressed="true"]{background:var(--pri);color:var(--onpri);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.seg small{font-weight:400;font-size:.9em;margin-left:2px}
+select{width:100%;min-height:50px;padding:8px 12px;border:1px solid var(--ink);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:clamp(13px,4vw,17px)}
+select:disabled{opacity:.45}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.trip{margin-top:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);box-shadow:var(--sh);transition:transform .15s cubic-bezier(.2,.7,.3,1),border-color .15s}
+@media (hover:hover){.trip:hover{transform:translateY(-2px);border-color:var(--pri)}}
+.trip{content-visibility:auto;contain-intrinsic-size:auto 76px}
+.trip summary:focus-visible{outline-offset:-4px}
+.trip summary:active{background:color-mix(in srgb,var(--pri) 8%,transparent)}
+select:hover{border-color:var(--pri)}
+.fb a:hover{color:var(--ink)}
+.fb a:active{opacity:.7}
+.trip summary{display:grid;grid-template-columns:minmax(68px,max-content) minmax(0,1fr) 14px;gap:12px;align-items:start;padding:12px 14px;min-height:56px;cursor:pointer;list-style:none}
 .trip summary::-webkit-details-marker{display:none}
-.time{font-size:25px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-.time span{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.time{font:700 26px/1.1 "Fraunces",serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.time span{display:block;font:400 13px "Hind Siliguri",sans-serif;letter-spacing:0;color:var(--mut)}
 .past .time{color:var(--mut)}
-.ttl{font-weight:700}
+.ttl{font-weight:700;line-height:1.35}
 .rel{font-size:15px;color:var(--mut)}
 .meta{margin-top:4px;font-size:14px;color:var(--mut)}
 .train{margin-top:4px;font-size:15px;font-weight:700;color:var(--pri)}
@@ -45,38 +69,79 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
 .body{padding:10px 14px 14px;border-top:1px solid var(--line);font-size:15px}
 .body p{margin:0 0 6px}
 .st+.st{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
-.path{display:flex;flex-wrap:wrap;margin:10px 0 6px;padding:0;list-style:none;font-size:15px}
-.path li{padding:1px 0}
-.path li:not(:last-child)::after{content:"\203A";margin:0 7px;color:var(--mut)}
-.path .sel{background:var(--hl);color:var(--onhl);font-weight:700;padding:1px 6px;border-radius:3px}
+.path{display:flex;flex-wrap:wrap;gap:4px 0;margin:10px 0 6px;padding:0;list-style:none;font-size:15px}
+.path li{display:flex;align-items:center;padding:1px 0;white-space:nowrap}
+.path li::before{content:"";flex:none;width:9px;height:9px;margin-right:6px;border:2px solid var(--pri);border-radius:50%;background:var(--card)}
+.path li:not(:last-child)::after{content:"";width:14px;height:2px;margin:0 6px;background:var(--pri);opacity:.4}
 .path .inf{color:var(--mut)}
-.legend{font-size:13px;color:var(--mut)}
-.empty{margin:16px 0;padding:16px;border:1px dashed var(--line);border-radius:6px;color:var(--mut)}
-.tabs{margin-bottom:20px}
-.dates button{font-size:14px;padding:6px 2px}
+.path .inf::before{border-color:var(--mut);opacity:.6}
+.path .sel{background:linear-gradient(transparent 58%,var(--hl) 58%);color:var(--ink);font-weight:700;padding:0 3px}
+.path .sel::before{background:var(--hl);border-color:var(--ink)}
+.legend{font-size:13px;color:var(--mut);line-height:1.5}
+.empty{margin:16px 0;padding:16px;border:1px dashed var(--line);border-radius:8px;color:var(--mut)}
+.slider{padding:12px 14px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);box-shadow:var(--sh)}
+.srow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.srow .lbl{margin:0;white-space:nowrap}
+#tval{font:700 22px/1.2 "Fraunces",serif;letter-spacing:-.025em;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--pri)}
+input[type=range]{display:block;width:100%;height:34px;margin:4px 0 0;accent-color:var(--pri);cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sends{display:flex;justify-content:space-between;white-space:nowrap}
+.tabs{margin-bottom:0}
+.dates button{font-size:clamp(11px,3.4vw,14px);padding:6px 1px}
 .dates small{display:block;margin:0;font-size:12px}
 [hidden]{display:none!important}
-.fb{margin:20px 0 0;text-align:left;font-size:11px;color:var(--mut);opacity:.75}
+.fb{margin:24px 0 0;font-size:13px;color:var(--mut)}
 .fb a{color:var(--mut);text-decoration:underline;text-underline-offset:2px}
 .notes{margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
 .notes summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .notes h3{margin:12px 0 2px;font-size:15px}
 .notes p{margin:0;font-size:15px;color:var(--mut)}
-@media (min-width:700px){h1{font-size:34px}.wrap{padding-top:40px}}
-@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+@media (max-width:899px){
+.stage{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.trip,.notes{scroll-margin-bottom:72px}
+.slider{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;display:flex;align-items:center;gap:12px;padding:4px max(14px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));border:0;border-top:1px solid var(--bd);border-radius:0;background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 -4px 16px -8px rgba(0,0,0,.18)}
+.slider .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.srow{min-width:82px}
+#tval{font-size:17px}
+input[type=range]{flex:1;min-width:0;height:30px;margin:0}
+.sends{display:none}
+}
+@media (min-width:900px){
+.page{display:grid;grid-template-columns:5fr 7fr;gap:32px;padding:32px 24px;align-items:start}
+.side{position:sticky;top:24px}
+.slider{margin:16px 0 0}
+.hero{border-radius:14px;padding:32px 28px 28px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 16px 32px -8px rgba(0,0,0,.2)}
+.stage{padding:0 0 40px}
+h1{font-size:min(44px,12.5cqw)}
+}
+@media (max-width:599px){
+.hero{padding-top:20px;padding-bottom:18px}.sub{margin:4px 0 14px}
+.trip summary{grid-template-columns:minmax(60px,max-content) minmax(0,1fr) 12px;gap:10px;padding:12px}.time{font-size:23px}.body{padding:10px 12px 12px}
+.path{font-size:14px}.path li:not(:last-child)::after{width:10px;margin:0 4px}
+}
+@media (prefers-reduced-motion:reduce){.hero>*{animation:none}.chev,.trip,.seg button{transition:none}.trip:hover{transform:none}}
 </style>
 </head>
 <body>
-<main class="wrap">
+<div class="page">
+<div class="side">
+<header class="hero">
   <h1>SUST bus times</h1>
   <p class="sub bn">শাবিপ্রবি বাস সময়সূচী. Effective 8 Dec 2026.</p>
-
   <div class="seg tabs" id="tabs" role="tablist" aria-label="Sections" style="--n:3">
     <button type="button" role="tab" data-tab="all" aria-selected="true" aria-pressed="true">All buses<small id="all-buses-cnt"></small></button>
     <button type="button" role="tab" data-tab="stop" aria-selected="false" aria-pressed="false">By stop</button>
     <button type="button" role="tab" data-tab="home" aria-selected="false" aria-pressed="false">Home trips</button>
   </div>
+</header>
+<div class="field slider" id="slider">
+  <div class="srow"><label class="lbl" for="tslider">Departure time</label><output id="tval" for="tslider">All times</output></div>
+  <input type="range" id="tslider" min="0" max="0" step="1" value="0" aria-label="Departure time">
+  <div class="sends legend"><span>All</span><span id="tend"></span></div>
+</div>
+</div>
 
+<main class="stage">
   <section id="sec-all" role="tabpanel" aria-label="All buses">
     <p class="legend">Buses that leave at the same time are grouped together. Tap a time to see each bus and its stops.</p>
     <div id="all-buses-list" aria-live="polite"></div>
@@ -117,6 +182,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
   </details>
   <p class="fb"><a href="https://fb.com/ashrafulishti" target="_blank" rel="noopener noreferrer">Report a problem or suggest something</a></p>
 </main>
+</div>
 
 <script>
 const STOPS = ["Akhalia|আখালিয়া","Amberkhana|আম্বরখানা","Baluchar|বালুচর","Bandar Point|বন্দর পয়েন্ট","Campus|ক্যাম্পাস","Chouhatta|চৌহাট্টা","Court Point|কোর্ট পয়েন্ট","Darshan Deuri|দর্শন দেউড়ি","Eidgah|ঈদগাহ","Fazil Chist|ফাজিল চিশত","Hatim Ali School|হাতিম আলী স্কুল","Jail Road|জেল রোড","Kadamtali|কদমতলী","Kalibari Road|কালিবাড়ি রাস্তার মুখ","Keane Bridge|কিন ব্রিজ","Kolbakhani|কলবাখানী","Kumarpara|কুমারপাড়া","Lakkatura|লাক্কাতুরা","Lamabazar|লামাবাজার","Lamapara|লামাপাড়া","London Road|লন্ডনী রোড","Madina Market|মদিনা মার্কেট","Main Gate|মেইন গেইট","Mejortila|মেজরটিলা","Mirabazar|মিরাবাজার","Mirer Moydan|মিরের ময়দান","Mount Adora|মাউন্ট এডোরা","Naiorpul|নাইওরপুল","Nayasarak|নয়াসড়ক","Osmani Shishu Uddan|ওসমানী শিশু উদ্যান","Pathantula|পাঠানটুলা","Ragib Ali Road|রাগিব আলী রাস্তার মুখ","Rikabi Bazar|রিকাবী বাজার","Shahporan|শাহপরাণ","Sheikhghat|শেখঘাট","Shibganj|শিবগঞ্জ","Subid Bazar|সুবিদ বাজার","Supply|সাপ্লাই","Surma R/A|সুরমা আ/এ","Taltola|তালতলা","TB Gate|টি.বি গেইট","Tilagor|টিলাগড়","Topobon|তপোবন","Zindabazar|জিন্দাবাজার"];
@@ -417,12 +483,14 @@ VAC.forEach(([iso, dir, label, lines]) => {
   }).sort((a, b) => a.min - b.min);
 });
 
-const dhaka = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
-const todayIso = () => { const d = dhaka(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-const nowMins = () => { const d = dhaka(); return d.getHours() * 60 + d.getMinutes(); };
+const DF = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+const dparts = () => { const o = {}; DF.formatToParts(new Date()).forEach(p => o[p.type] = p.value); return o; };
+const todayIso = () => { const p = dparts(); return p.year + "-" + p.month + "-" + p.day; };
+const nowMins = () => { const p = dparts(); return +p.hour * 60 + +p.minute; };
 const defaultDate = () => { const t = todayIso(); const hit = VAC.find(v => v[0] >= t); return (hit || VAC[VAC.length - 1])[0]; };
 
-const st = { tab: "all", who: "student", stop: "amberkhana", dir: "to", date: defaultDate() };
+const TIMES = [...new Set([...TRIPS].sort((a, b) => a.min - b.min).map(t => t.time))];
+const st = { slot: 0, tab: "all", who: "student", stop: "amberkhana", dir: "to", date: defaultDate() };
 try {
   const saved = JSON.parse(localStorage.getItem("sustbus") || "{}");
   if (WHO[saved.who]) st.who = saved.who;
@@ -432,12 +500,15 @@ try {
 const $ = id => document.getElementById(id);
 const groupByTime = list => { const m = new Map(); list.forEach(t => { if (!m.has(t.time)) m.set(t.time, []); m.get(t.time).push(t); }); return [...m.values()]; };
 
+const LZ = {};
+let CUR = "";
 function card(time, title, rel, meta, train, body, past, tag) {
   const [num, ap] = time.split(" ");
-  return `<details class="trip${past ? " past" : ""}"><summary>
+  const li = CUR + ":" + (LZ[CUR].push(body) - 1);
+  return `<details class="trip${past ? " past" : ""}" data-l="${li}"><summary>
       <div class="time">${num}<span>${ap}</span></div>
       <div><div class="ttl">${title}${tag}</div>${rel ? `<div class="rel">${rel}</div>` : ""}${train ? `<div class="train">${train}</div>` : ""}${meta ? `<div class="meta">${meta}</div>` : ""}</div>
-      <i class="chev"></i></summary><div class="body">${body}</div></details>`;
+      <i class="chev"></i></summary><div class="body"></div></details>`;
 }
 const nextTag = '<span class="next">Next</span>';
 
@@ -470,10 +541,12 @@ function oneBus(t) {
   return `<div class="st"><p class="bn"><strong>${BUS[t.bus]}</strong></p><p>${route} · ${LBL[t.cat]}</p>${facts}<ol class="path">${path}</ol></div>`;
 }
 function renderAllBuses(now) {
-  const groups = groupByTime([...TRIPS].sort((a, b) => (a.min - b.min) || (CAT_ORD[a.cat] - CAT_ORD[b.cat])));
+  const groups = groupByTime([...TRIPS].sort((a, b) => (a.min - b.min) || (CAT_ORD[a.cat] - CAT_ORD[b.cat]))).filter(g => !st.slot || g[0].time === TIMES[st.slot - 1]);
+  $("tval").textContent = st.slot ? TIMES[st.slot - 1] : "All times";
+  CUR = "all"; LZ.all = [];
   $("all-buses-cnt").textContent = `(${TRIPS.length})`;
   let marked = false;
-  $("all-buses-list").innerHTML = groups.map(g => {
+  const html = groups.map(g => {
     const past = g[0].min < now;
     let tag = ""; if (!past && !marked) { tag = nextTag; marked = true; }
     const rel = [...new Set(g.map(routeText))].join("<br>");
@@ -481,6 +554,8 @@ function renderAllBuses(now) {
     const meta = [...new Set(g.map(t => LBL[t.cat]))].join(" · ");
     return card(g[0].time, title, rel, meta, "", g.map(oneBus).join("") + `<p class="legend">Grey stops are on the road between listed stops.</p>`, past, tag);
   }).join("");
+  $("all-buses-list").innerHTML = st.slot ? html.replace('<details class="trip', '<details data-auto open class="trip') : html;
+  if (st.slot) $("all-buses-list").querySelectorAll("details[open]").forEach(hydrate);
 }
 
 /* Home trips */
@@ -490,6 +565,7 @@ function renderHome(now) {
   const v = VAC.find(x => x[0] === st.date), isOut = v[1] === "out";
   const dayPast = v[0] < t0, today = v[0] === t0;
   const groups = groupByTime(VTRIPS[v[0]]);
+  CUR = "home"; LZ.home = [];
   let marked = false;
   $("home-list").innerHTML = `<p class="legend" style="margin-bottom:0"><strong>${v[2]}${today ? " (today)" : ""}</strong> · ${isOut ? "Campus to Kadamtali, catching the train shown" : "Kadamtali railway station to campus, meeting the train shown"}</p>` + groups.map(g => {
     const past = dayPast || (today && g[0].min < now);
@@ -505,6 +581,7 @@ function renderHome(now) {
 
 function setTab(tab) {
   st.tab = tab;
+  $("slider").hidden = tab !== "all";
   ["all", "stop", "home"].forEach(k => $("sec-" + k).hidden = tab !== k);
   $("tabs").querySelectorAll("button").forEach(b => {
     const active = b.dataset.tab === tab;
@@ -514,14 +591,16 @@ function setTab(tab) {
 
 function render() {
   const now = nowMins();
-  renderAllBuses(now);
-  renderHome(now);
+  if (st.tab === "all") renderAllBuses(now);
+  if (st.tab === "home") renderHome(now);
+  if (st.tab !== "stop") return;
   const cats = WHO[st.who];
   const match = d => TRIPS.filter(t => t.dir === d && cats.includes(t.cat) && t.full.some(p => p.id === st.stop)).sort((a, b) => a.min - b.min);
   const lists = { to: match("to"), from: match("from") };
   $("who").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === st.who));
   $("dir").innerHTML = ["to", "from"].map(d => `<button type="button" data-v="${d}" aria-pressed="${st.dir === d}">${d === "to" ? "To campus" : "From campus"}<small>(${lists[d].length})</small></button>`).join("");
   const list = lists[st.dir];
+  CUR = "stop"; LZ.stop = [];
   let marked = false;
   $("list").innerHTML = list.length ? list.map(t => {
     const past = t.min < now;
@@ -540,7 +619,7 @@ $("dir").addEventListener("click", e => { const b = e.target.closest("button"); 
 const dateKey = v => v[2].toLowerCase().replace(" ", "");
 function setHash() {
   const h = st.tab === "home" ? "home-" + dateKey(VAC.find(v => v[0] === st.date)) : st.tab;
-  if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
+  if (location.hash.slice(1) !== h) { try { history.replaceState(null, "", "#" + h); } catch (e) { try { location.hash = h; } catch (e2) {} } }
 }
 function fromHash() {
   const [tab, ...rest] = location.hash.slice(1).split("-");
@@ -551,11 +630,35 @@ function fromHash() {
   render();
 }
 $("dates").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.date = b.dataset.v; render(); setHash(); } });
-$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { setTab(b.dataset.tab); setHash(); } });
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { if (b.dataset.tab === "all") { st.slot = 0; $("tslider").value = 0; } setTab(b.dataset.tab); setHash(); render(); } });
 window.addEventListener("hashchange", fromHash);
+$("tslider").max = TIMES.length;
+$("tend").textContent = TIMES[TIMES.length - 1];
+let raf = 0;
+$("tslider").addEventListener("input", e => { st.slot = +e.target.value; if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderAllBuses(nowMins()); }); });
 setTab("all");
 render();
 fromHash();
+function hydrate(d) {
+  const l = d.dataset && d.dataset.l;
+  if (!l || d.dataset.h) return;
+  const [n, i] = l.split(":"), b = d.querySelector(".body");
+  if (b && LZ[n] && LZ[n][i] !== undefined) { b.innerHTML = LZ[n][i]; d.dataset.h = 1; }
+}
+/* One card open at a time, and bring the opened card into view */
+document.addEventListener("toggle", e => {
+  const d = e.target;
+  if (d.open) hydrate(d);
+  if (d.dataset && d.dataset.auto !== undefined) { delete d.dataset.auto; return; }
+  const nt = d.classList && d.classList.contains("notes");
+  if (!d.classList || !(nt || d.classList.contains("trip")) || !d.open) return;
+  if (!nt) d.parentElement.querySelectorAll(".trip[open]").forEach(o => { if (o !== d) o.open = false; });
+  requestAnimationFrame(() => {
+    const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    d.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: d.getBoundingClientRect().height > innerHeight - 40 ? "start" : "nearest" });
+  });
+}, true);
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b && innerWidth < 900) $("sec-" + b.dataset.tab).scrollIntoView({ behavior: "smooth", block: "start" }); });
 </script>
 </body>
 </html>
