@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>x
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SUST bus times</title>
+<meta name="claude:search" content="Bus timetable for Shahjalal University of Science and Technology (SUST), Sylhet. Lists every campus bus by time, buses by stop and student type, and special vacation trips to Kadamtali bus and railway station with the train each bus connects to. Also known as shabiprobi bus schedule.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
@@ -37,11 +38,13 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
 .ttl{font-weight:700}
 .rel{font-size:15px;color:var(--mut)}
 .meta{margin-top:4px;font-size:14px;color:var(--mut)}
+.train{margin-top:4px;font-size:15px;font-weight:700;color:var(--pri)}
 .next{display:inline-block;margin-left:6px;padding:0 6px;border-radius:3px;background:var(--hl);color:var(--onhl);font-size:13px;font-weight:700;vertical-align:1px}
 .chev{width:8px;height:8px;margin-top:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .15s cubic-bezier(.2,.7,.3,1)}
 .trip[open] .chev{transform:rotate(-135deg)}
 .body{padding:10px 14px 14px;border-top:1px solid var(--line);font-size:15px}
 .body p{margin:0 0 6px}
+.st+.st{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 .path{display:flex;flex-wrap:wrap;margin:10px 0 6px;padding:0;list-style:none;font-size:15px}
 .path li{padding:1px 0}
 .path li:not(:last-child)::after{content:"\203A";margin:0 7px;color:var(--mut)}
@@ -50,6 +53,8 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
 .legend{font-size:13px;color:var(--mut)}
 .empty{margin:16px 0;padding:16px;border:1px dashed var(--line);border-radius:6px;color:var(--mut)}
 .tabs{margin-bottom:20px}
+.dates button{font-size:14px;padding:6px 2px}
+.dates small{display:block;margin:0;font-size:12px}
 [hidden]{display:none!important}
 .notes{margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
 .notes summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
@@ -64,18 +69,17 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
   <h1>SUST bus times</h1>
   <p class="sub bn">শাবিপ্রবি বাস সময়সূচী. Effective 8 Dec 2026.</p>
 
-  <div class="seg tabs" id="tabs" role="tablist" aria-label="Sections" style="--n:2">
+  <div class="seg tabs" id="tabs" role="tablist" aria-label="Sections" style="--n:3">
     <button type="button" role="tab" data-tab="all" aria-selected="true" aria-pressed="true">All buses<small id="all-buses-cnt"></small></button>
     <button type="button" role="tab" data-tab="stop" aria-selected="false" aria-pressed="false">By stop</button>
+    <button type="button" role="tab" data-tab="home" aria-selected="false" aria-pressed="false">Home trips</button>
   </div>
 
-  <!-- SECTION 1: ALL BUSES OVER TIME (DEFAULT) -->
   <section id="sec-all" role="tabpanel" aria-label="All buses">
-    <p class="legend">All buses listed chronologically over the day. Tap a bus to reveal its schedule and stops.</p>
+    <p class="legend">Buses that leave at the same time are grouped together. Tap a time to see each bus and its stops.</p>
     <div id="all-buses-list" aria-live="polite"></div>
   </section>
 
-  <!-- SECTION 2: STOP & ROLE FINDER -->
   <section id="sec-stop" role="tabpanel" aria-label="Find buses by stop" hidden>
     <div class="field">
       <span class="lbl" id="l-who">I am a</span>
@@ -88,9 +92,14 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
     <div class="field">
       <div class="seg" id="dir" role="group" aria-label="Direction" style="--n:2"></div>
     </div>
-
     <p class="legend">Times are when each bus leaves its starting point. Tap a trip to see its stops.</p>
     <div id="list" aria-live="polite"></div>
+  </section>
+
+  <section id="sec-home" role="tabpanel" aria-label="Vacation trips to Kadamtali" hidden>
+    <p class="legend">Special student buses for going home on vacation. Campus to Kadamtali on 11, 17 and 18 Dec; Kadamtali railway station back to campus on 1, 2 and 3 Jan. The green line on each trip is the train it connects to. If a train is late, the bus waits for it.</p>
+    <div class="field"><div class="seg dates" id="dates" role="group" aria-label="Date" style="--n:6"></div></div>
+    <div id="home-list" aria-live="polite"></div>
   </section>
 
   <details class="notes">
@@ -101,6 +110,8 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
     <p class="bn">অফিস খোলার দিনে ক্লাস বন্ধ থাকলে শুধুমাত্র একটি বাস চলাচল করবে (টিলাগড় থেকে সকাল ৮:২৫, সকাল ৯:২৫ এবং ক্যাম্পাস থেকে দুপুর ১:১০, বিকাল ৫:১৫)। বিকাল ৫:১৫ মিনিটের নাইওরপুলের দুটি গাড়ি সহ মোট তিনটি গাড়ি লাইব্রেরি ট্রিপ প্রদান করবে এবং পর্যায়ক্রমে গাড়ি পরিবর্তন হবে।</p>
     <h3 class="bn">Teachers and officers minibus (শিক্ষক ও কর্মকর্তা)</h3>
     <p class="bn">অফিসের নির্দেশক্রমে যেকোনো সময় গাড়ি চলাচলের রোস্টার পরিবর্তন করা হতে পারে। ক্লাস বন্ধের দিন ও অফিস চলাকালীন সময়ে দুপুর ১২:১০ এবং বিকাল ৪:১০ মিনিটের ট্রিপ বন্ধ থাকবে। পর্যায়ক্রমে একটি মিনিবাস সন্ধ্যা ৬:৩০ মিনিটে চৌহাট্টা থেকে ক্যাম্পাসের উদ্দেশ্যে ছেড়ে আসবে এবং বিশ্ববিদ্যালয় ক্লাব থেকে রাত ৯:৪৫ মিনিটে লাইব্রেরি/ক্লাব ট্রিপ পরিচালনা করবে।</p>
+    <h3 class="bn">Vacation trips (ছুটিতে বাড়ি যাওয়া)</h3>
+    <p class="bn">অফিসের নির্দেশে রোস্টার যে কোন সময় পরিবর্তন হতে পারে। — প্রশাসক/কর্মকর্তা, পরিবহন দপ্তর, শাবিপ্রবি, সিলেট</p>
   </details>
 </main>
 
@@ -250,7 +261,6 @@ o|z|8:00 AM|campus subid_bazar rikabi_bazar chouhatta amberkhana lakkatura amber
 o|z|5:10 PM|campus madina_market amberkhana lakkatura campus|||Via গোলচত্বর
 `;
 
-// Stops the bus passes between two listed stops but the notice does not name
 const SPINE = ["subid_bazar","ragib_ali_road","pathantula","kalibari_road","madina_market","topobon","mount_adora","akhalia","surma_ra","main_gate","campus"];
 const PAIRS = {};
 [["naiorpul tilagor","mirabazar lamapara shibganj hatim_ali_school"],["tilagor shahporan","mejortila"],["amberkhana eidgah","supply kolbakhani"],["amberkhana subid_bazar","darshan_deuri fazil_chist"],["chouhatta court_point","zindabazar bandar_point"],["court_point kadamtali","keane_bridge"],["chouhatta subid_bazar","mirer_moydan"],["rikabi_bazar subid_bazar","mirer_moydan"]]
@@ -273,6 +283,8 @@ function expand(s) {
   return out;
 }
 
+const toMin = time => { const m = time.match(/(\d+):(\d+) (AM|PM)/); return (+m[1] % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + +m[2]; };
+
 const TRIPS = DATA.trim().split("\n").map(line => {
   const [cat, bus, time, route, left = "", extra = "", note = ""] = line.split("|");
   let s = (R[route] || route).replace(/\$Wr/g, Wr).replace(/\$W/g, W).split(" ");
@@ -280,15 +292,134 @@ const TRIPS = DATA.trim().split("\n").map(line => {
   if (loop) s[s.length - 1] = s[s.length - 1].slice(0, -1);
   const outward = s.slice();
   const full = loop ? s.concat(s.slice(0, -1).reverse()) : s;
-  const m = time.match(/(\d+):(\d+) (AM|PM)/);
-  const min = (+m[1] % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + +m[2];
   const dir = full[0] === "campus" ? "from" : "to";
-  return { cat, bus, time, min, dir, left, extra, note, loop,
+  return { cat, bus, time, min: toMin(time), dir, left, extra, note, loop,
     returns: dir === "from" && full[full.length - 1] === "campus",
     full: expand(full), shown: expand(loop ? outward : full) };
 });
 
-const st = { tab: "all", who: "student", stop: "amberkhana", dir: "to" };
+/* ---------- Vacation trips (Kadamtali bus and railway station) ---------- */
+const VB = {"14":"সি.মে.স ১১-০০১৪","13":"সি.মে.স ১১-০০১৩","22":"সি.মে.স ১১-০০২২","02":"সি.মে.স ১১-০০০২","01":"সি.মে.স ১১-০০০১","04":"সি.মে.স ১১-০০০৪","23":"সি.মে.স ১১-০০২৩",sc:"সিলেট চ ০৮-০০০১",ss:"সিলেট স ১১-০০০৪"};
+const TR = {T:"Tangua Express",P:"Paharika",J:"Jayantika",U:"Udayan",Up:"Upaban",Pa:"Parabat",K:"Kalni"};
+const VR = {
+  R:"Madina Market,Subid Bazar,Rikabi Bazar,Chouhatta,Kumarpara,Naiorpul,Kadamtali",
+  A:"Madina Market,Subid Bazar,Amberkhana,Eidgah,Kumarpara,Naiorpul,Kadamtali",
+  C:"Madina Market,Subid Bazar,Amberkhana,Chouhatta,Kumarpara,Naiorpul,Kadamtali"
+};
+const VEND = { r:["Rail Station"], b:["Bus Station","Rail Station"], k:["Bus Station"] };
+// date | direction | label | lines (bus|time|route|end|train|train time)  [return trips: bus|time|route|train|train time]
+const VAC = [
+["2026-12-11","out","Dec 11",`14|6:00 AM|R|r||
+14|8:00 AM|A|b|T|9:30 AM
+14|9:30 PM|A|k||
+01|9:00 AM|R|r|P|10:30 AM
+01|10:30 AM|R|r|J|12:00 PM
+01|8:30 PM|R|b|U|10:00 PM
+01|10:10 PM|R|b|Up|11:30 PM
+22|8:00 AM|R|b|T|9:30 AM
+22|2:30 PM|A|r|Pa|4:00 PM
+22|8:30 PM|A|b|U|10:00 PM
+22|11:00 PM|A|b||
+04|9:00 AM|A|r|P|10:30 AM
+04|10:30 AM|C|r|J|12:00 PM
+04|2:30 PM|R|r|Pa|4:00 PM
+04|10:00 PM|A|b|Up|11:30 PM`],
+["2026-12-17","out","Dec 17",`14|5:00 AM|R|r|K|6:15 AM
+14|9:00 AM|A|r|P|10:30 AM
+14|2:30 PM|A|r|Pa|4:00 PM
+14|9:30 PM|A|k||
+13|5:00 AM|A|r|K|6:15 AM
+13|9:00 AM|R|r|P|10:30 AM
+13|8:30 PM|R|b|U|10:00 PM
+13|10:10 PM|R|b|Up|11:30 PM
+22|6:00 AM|R|r||
+22|9:30 AM|R|r||
+22|8:30 PM|A|b|U|10:00 PM
+22|11:00 PM|A|b||
+02|9:00 AM|A|r|P|10:30 AM
+02|2:30 PM|R|r|Pa|4:00 PM
+02|10:00 PM|A|b|Up|11:30 PM`],
+["2026-12-18","out","Dec 18",`14|9:00 AM|A|r|P|10:30 AM
+14|4:30 PM|A|k||
+14|9:00 PM|A|k||
+14|11:00 PM|A|b||
+13|10:30 AM|R|r|J|12:00 PM
+13|8:30 PM|R|b|U|10:00 PM
+13|10:10 PM|R|b|Up|11:30 PM
+22|9:30 AM|R|r||
+22|12:30 PM|R|r||
+22|2:30 PM|A|r|Pa|4:00 PM
+22|8:30 PM|A|b|U|10:00 PM
+02|9:00 AM|R|r|P|10:30 AM
+02|10:30 AM|C|r|J|12:00 PM
+02|2:30 PM|R|r|Pa|4:00 PM
+02|10:00 PM|A|b|Up|11:30 PM`],
+["2027-01-01","in","Jan 1",`02|5:30 AM|R|Up|5:00 AM
+02|7:30 AM|R||
+02|4:15 PM|A|P|3:55 PM
+ss|5:30 AM|A|Up|5:00 AM
+ss|1:45 PM|A|Pa|1:00 PM
+ss|7:30 PM|R|J|7:00 PM
+22|6:15 AM|R|U|5:45 AM
+22|4:30 PM|R|P|3:55 PM
+22|7:30 PM|A|J|7:00 PM
+04|6:15 AM|A|U|5:45 AM
+04|1:30 PM|A|Pa|1:00 PM
+sc|7:30 AM|R||
+sc|9:00 PM|R||
+14|8:30 AM|R||
+14|10:00 PM|R||
+13|9:30 AM|R||
+13|11:00 PM|R||`],
+["2027-01-02","in","Jan 2",`02|5:30 AM|R|Up|5:00 AM
+02|7:30 AM|R||
+02|4:30 PM|A|P|3:55 PM
+ss|5:30 AM|A|Up|5:00 AM
+ss|1:30 PM|A|Pa|1:00 PM
+ss|7:30 PM|R|J|7:00 PM
+22|6:15 AM|R|U|5:45 AM
+22|4:15 PM|R|P|3:55 PM
+22|10:00 PM|R|K|9:30 PM
+23|6:15 AM|A|U|5:45 AM
+23|1:30 PM|A|Pa|1:00 PM
+23|7:30 PM|A|J|7:00 PM
+sc|7:30 AM|R||
+sc|9:00 PM|R||
+14|8:30 AM|R||
+14|10:00 PM|R|K|9:30 PM
+13|9:30 AM|R||
+13|11:00 PM|R||`],
+["2027-01-03","in","Jan 3",`14|5:30 AM|R|Up|5:00 AM
+13|5:30 AM|A|Up|5:00 AM
+02|6:15 AM|R|U|5:45 AM
+22|6:15 AM|A|U|5:45 AM
+ss|7:30 AM|R||
+02|8:30 AM|R||`]
+];
+const VTRIPS = {};
+VAC.forEach(([iso, dir, label, lines]) => {
+  VTRIPS[iso] = lines.split("\n").map(l => {
+    const p = l.split("|");
+    let path, train = "", tt = "";
+    if (dir === "out") {
+      const [bus, time, rt, end, tc, ttime] = p;
+      path = ["Campus", ...VR[rt].split(","), ...VEND[end]];
+      if (tc) { train = TR[tc]; tt = ttime; }
+      return { bus, time, min: toMin(time), dir, path, train, tt };
+    }
+    const [bus, time, rt, tc, ttime] = p;
+    path = ["Rail Station", ...VR[rt].split(",").reverse(), "Campus"];
+    if (tc) { train = TR[tc]; tt = ttime; }
+    return { bus, time, min: toMin(time), dir, path, train, tt };
+  }).sort((a, b) => a.min - b.min);
+});
+
+const dhaka = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
+const todayIso = () => { const d = dhaka(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const nowMins = () => { const d = dhaka(); return d.getHours() * 60 + d.getMinutes(); };
+const defaultDate = () => { const t = todayIso(); const hit = VAC.find(v => v[0] >= t); return (hit || VAC[VAC.length - 1])[0]; };
+
+const st = { tab: "all", who: "student", stop: "amberkhana", dir: "to", date: defaultDate() };
 try {
   const saved = JSON.parse(localStorage.getItem("sustbus") || "{}");
   if (WHO[saved.who]) st.who = saved.who;
@@ -296,92 +427,92 @@ try {
 } catch (e) {}
 
 const $ = id => document.getElementById(id);
-const nowMins = () => { const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })); return d.getHours() * 60 + d.getMinutes(); };
+const groupByTime = list => { const m = new Map(); list.forEach(t => { if (!m.has(t.time)) m.set(t.time, []); m.get(t.time).push(t); }); return [...m.values()]; };
 
+function card(time, title, rel, meta, train, body, past, tag) {
+  const [num, ap] = time.split(" ");
+  return `<details class="trip${past ? " past" : ""}"><summary>
+      <div class="time">${num}<span>${ap}</span></div>
+      <div><div class="ttl">${title}${tag}</div>${rel ? `<div class="rel">${rel}</div>` : ""}${train ? `<div class="train">${train}</div>` : ""}${meta ? `<div class="meta">${meta}</div>` : ""}</div>
+      <i class="chev"></i></summary><div class="body">${body}</div></details>`;
+}
+const nextTag = '<span class="next">Next</span>';
+
+/* By stop */
 function tripHtml(t, tag, past) {
   const origin = S[t.shown[0].id].en;
-  const title = t.dir === "to" ? "Leaves " + origin : "Leaves campus";
+  const title = routeText(t);
   let rel;
   if (t.dir === "to") rel = st.stop === t.shown[0].id ? "Starts at your stop" : st.stop === "campus" ? "Arrives at campus" : "Passes your stop after " + origin;
   else rel = st.stop === "campus" ? "Starts at campus" : "Passes your stop after campus";
-  const [num, ap] = t.time.split(" ");
-  const facts = [
-    t.left && "Left campus at " + t.left,
-    t.extra,
-    t.note,
-    t.loop ? "Returns to campus the same way" : t.returns ? "Returns to campus" : ""
-  ].filter(Boolean).map(f => "<p>" + f + "</p>").join("");
+  const facts = [t.left && "Left campus at " + t.left, t.extra, t.note, t.loop ? "Returns to campus the same way" : t.returns ? "Returns to campus" : ""].filter(Boolean).map(f => "<p>" + f + "</p>").join("");
   const path = t.shown.map(p => `<li class="${p.id === st.stop ? "sel" : p.inf ? "inf" : ""}">${S[p.id].en}</li>`).join("");
-  return `<details class="trip${past ? " past" : ""}">
-    <summary>
-      <div class="time">${num}<span>${ap}</span></div>
-      <div><div class="ttl">${title}${tag}</div><div class="rel">${rel}</div><div class="meta">${LBL[t.cat]}</div></div>
-      <i class="chev"></i>
-    </summary>
-    <div class="body">
-      <p class="bn"><strong>${BUS[t.bus]}</strong></p>${facts}
-      <ol class="path">${path}</ol>
-      <p class="legend">Grey stops are on the road between listed stops.</p>
-    </div></details>`;
+  return card(t.time, title, rel, LBL[t.cat], "", `<p class="bn"><strong>${BUS[t.bus]}</strong></p>${facts}<ol class="path">${path}</ol><p class="legend">Grey stops are on the road between listed stops.</p>`, past, tag);
 }
 
-function allBusTripHtml(t, tag, past) {
-  const origin = S[t.shown[0].id].en;
-  const dest = S[t.shown[t.shown.length - 1].id].en;
-  const routeSummary = t.dir === "to"
-    ? `To campus from ${origin}`
-    : `From campus toward ${dest}`;
-  const scheduleHeadline = t.dir === "to"
-    ? `Leaves ${origin} at ${t.time}`
-    : `Leaves campus at ${t.time}`;
-  const [num, ap] = t.time.split(" ");
-  const facts = [
-    scheduleHeadline,
-    t.left && "Left campus at " + t.left,
-    t.extra,
-    t.note,
-    t.loop ? "Returns to campus the same way" : t.returns ? "Returns to campus" : ""
-  ].filter(Boolean).map(f => "<p>" + f + "</p>").join("");
+const FAR = ["shahporan","tilagor","kadamtali","keane_bridge","lakkatura","zindabazar","baluchar","naiorpul","eidgah","chouhatta","amberkhana","akhalia"];
+function routeText(t) {
+  const ids = t.shown.map(p => p.id);
+  if (t.dir === "to") return S[ids[0]].en + " to Campus";
+  const d = t.loop ? ids[ids.length - 1] : (FAR.find(f => ids.includes(f)) || ids[ids.length - 2] || ids[ids.length - 1]);
+  return "Campus to " + S[d].en;
+}
+
+/* All buses, grouped by departure time */
+function oneBus(t) {
+  const origin = S[t.shown[0].id].en, dest = S[t.shown[t.shown.length - 1].id].en;
+  const route = t.dir === "to" ? `To campus from ${origin}` : `From campus toward ${dest}`;
+  const facts = [t.left && "Left campus at " + t.left, t.extra, t.note, t.loop ? "Returns to campus the same way" : t.returns ? "Returns to campus" : ""].filter(Boolean).map(f => "<p>" + f + "</p>").join("");
   const path = t.shown.map(p => `<li class="${p.inf ? "inf" : ""}">${S[p.id].en}</li>`).join("");
-  return `<details class="trip${past ? " past" : ""}">
-    <summary>
-      <div class="time">${num}<span>${ap}</span></div>
-      <div><div class="ttl bn">${BUS[t.bus]}${tag}</div><div class="rel">${routeSummary}</div><div class="meta">${LBL[t.cat]}</div></div>
-      <i class="chev"></i>
-    </summary>
-    <div class="body">
-      ${facts}
-      <ol class="path">${path}</ol>
-      <p class="legend">Grey stops are on the road between listed stops.</p>
-    </div></details>`;
+  return `<div class="st"><p class="bn"><strong>${BUS[t.bus]}</strong></p><p>${route} · ${LBL[t.cat]}</p>${facts}<ol class="path">${path}</ol></div>`;
+}
+function renderAllBuses(now) {
+  const groups = groupByTime([...TRIPS].sort((a, b) => (a.min - b.min) || (CAT_ORD[a.cat] - CAT_ORD[b.cat])));
+  $("all-buses-cnt").textContent = `(${TRIPS.length})`;
+  let marked = false;
+  $("all-buses-list").innerHTML = groups.map(g => {
+    const past = g[0].min < now;
+    let tag = ""; if (!past && !marked) { tag = nextTag; marked = true; }
+    const rel = [...new Set(g.map(routeText))].join("<br>");
+    const title = g.length === 1 ? `<span class="bn">${BUS[g[0].bus]}</span>` : g.length + " buses";
+    const meta = [...new Set(g.map(t => LBL[t.cat]))].join(" · ");
+    return card(g[0].time, title, rel, meta, "", g.map(oneBus).join("") + `<p class="legend">Grey stops are on the road between listed stops.</p>`, past, tag);
+  }).join("");
 }
 
-function renderAllBuses(now) {
-  const sorted = [...TRIPS].sort((a, b) => (a.min - b.min) || (CAT_ORD[a.cat] - CAT_ORD[b.cat]));
-  $("all-buses-cnt").textContent = `(${sorted.length})`;
+/* Home trips */
+function renderHome(now) {
+  const t0 = todayIso();
+  $("dates").innerHTML = VAC.map(v => `<button type="button" data-v="${v[0]}" aria-pressed="${v[0] === st.date}">${v[2].replace(" ", "<small>")}${"</small>"}</button>`).join("");
+  const v = VAC.find(x => x[0] === st.date), isOut = v[1] === "out";
+  const dayPast = v[0] < t0, today = v[0] === t0;
+  const groups = groupByTime(VTRIPS[v[0]]);
   let marked = false;
-  $("all-buses-list").innerHTML = sorted.map(t => {
-    const past = t.min < now;
-    let tag = "";
-    if (!past && !marked) { tag = '<span class="next">Next</span>'; marked = true; }
-    return allBusTripHtml(t, tag, past);
+  $("home-list").innerHTML = `<p class="legend" style="margin-bottom:0"><strong>${v[2]}${today ? " (today)" : ""}</strong> · ${isOut ? "Campus to Kadamtali, catching the train shown" : "Kadamtali railway station to campus, meeting the train shown"}</p>` + groups.map(g => {
+    const past = dayPast || (today && g[0].min < now);
+    let tag = ""; if (!past && !marked && (today || v[0] > t0)) { tag = nextTag; marked = true; }
+    const trains = [...new Set(g.filter(t => t.train).map(t => `${t.train} ${isOut ? "departs" : "arrives"} ${t.tt}`))];
+    const trainLine = trains.length ? trains.join("<br>") : (isOut ? "Bus only, no train listed" : "Bus only");
+    const title = g.length === 1 ? `<span class="bn">${VB[g[0].bus]}</span>` : g.length + " buses";
+    const rel = isOut ? [...new Set(g.map(t => "Campus to Kadamtali " + t.path[t.path.length - 1]))].join("<br>") : "Kadamtali Rail Station to Campus";
+    const body = g.map(t => `<div class="st"><p class="bn"><strong>${VB[t.bus]}</strong></p><ol class="path">${t.path.map(p => `<li>${p}</li>`).join("")}</ol>${t.train ? `<p>${isOut ? "Train to catch" : "Train this bus meets"}: <strong>${t.train}</strong>, ${isOut ? "departs" : "arrives"} ${t.tt}</p>` : `<p class="legend">Bus only, no train listed.</p>`}</div>`).join("");
+    return card(g[0].time, title, rel, "", trainLine, body + (isOut ? "" : `<p class="legend">If the train is late, the bus waits for it.</p>`), past, tag);
   }).join("");
 }
 
 function setTab(tab) {
   st.tab = tab;
-  $("sec-all").hidden = tab !== "all";
-  $("sec-stop").hidden = tab !== "stop";
+  ["all", "stop", "home"].forEach(k => $("sec-" + k).hidden = tab !== k);
   $("tabs").querySelectorAll("button").forEach(b => {
     const active = b.dataset.tab === tab;
-    b.setAttribute("aria-selected", active);
-    b.setAttribute("aria-pressed", active);
+    b.setAttribute("aria-selected", active); b.setAttribute("aria-pressed", active);
   });
 }
 
 function render() {
   const now = nowMins();
   renderAllBuses(now);
+  renderHome(now);
   const cats = WHO[st.who];
   const match = d => TRIPS.filter(t => t.dir === d && cats.includes(t.cat) && t.full.some(p => p.id === st.stop)).sort((a, b) => a.min - b.min);
   const lists = { to: match("to"), from: match("from") };
@@ -391,8 +522,7 @@ function render() {
   let marked = false;
   $("list").innerHTML = list.length ? list.map(t => {
     const past = t.min < now;
-    let tag = "";
-    if (!past && !marked) { tag = '<span class="next">Next</span>'; marked = true; }
+    let tag = ""; if (!past && !marked) { tag = nextTag; marked = true; }
     return tripHtml(t, tag, past);
   }).join("") : `<p class="empty">No ${WHO_NAME[st.who].toLowerCase()} buses ${st.dir === "to" ? "to" : "from"} campus pass ${S[st.stop].en}. Try another stop, direction or group.</p>`;
   try { localStorage.setItem("sustbus", JSON.stringify({ who: st.who, stop: st.stop })); } catch (e) {}
@@ -404,6 +534,7 @@ $("stop").value = st.stop;
 $("stop").addEventListener("change", e => { st.stop = e.target.value; render(); });
 $("who").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.who = b.dataset.v; render(); } });
 $("dir").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.dir = b.dataset.v; render(); } });
+$("dates").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.date = b.dataset.v; render(); } });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTab(b.dataset.tab); });
 setTab("all");
 render();
