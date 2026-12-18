@@ -534,10 +534,25 @@ $("stop").value = st.stop;
 $("stop").addEventListener("change", e => { st.stop = e.target.value; render(); });
 $("who").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.who = b.dataset.v; render(); } });
 $("dir").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.dir = b.dataset.v; render(); } });
-$("dates").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.date = b.dataset.v; render(); } });
-$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTab(b.dataset.tab); });
+const dateKey = v => v[2].toLowerCase().replace(" ", "");
+function setHash() {
+  const h = st.tab === "home" ? "home-" + dateKey(VAC.find(v => v[0] === st.date)) : st.tab;
+  if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
+}
+function fromHash() {
+  const [tab, ...rest] = location.hash.slice(1).split("-");
+  if (!["all", "stop", "home"].includes(tab)) return;
+  setTab(tab);
+  const v = tab === "home" && rest.length ? VAC.find(x => dateKey(x) === rest.join("")) : null;
+  if (v) st.date = v[0];
+  render();
+}
+$("dates").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.date = b.dataset.v; render(); setHash(); } });
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { setTab(b.dataset.tab); setHash(); } });
+window.addEventListener("hashchange", fromHash);
 setTab("all");
 render();
+fromHash();
 </script>
 </body>
 </html>
