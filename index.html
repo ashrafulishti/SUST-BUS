@@ -56,6 +56,8 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
 .dates button{font-size:14px;padding:6px 2px}
 .dates small{display:block;margin:0;font-size:12px}
 [hidden]{display:none!important}
+.fb{margin:20px 0 0;text-align:left;font-size:11px;color:var(--mut);opacity:.75}
+.fb a{color:var(--mut);text-decoration:underline;text-underline-offset:2px}
 .notes{margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
 .notes summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .notes h3{margin:12px 0 2px;font-size:15px}
@@ -113,6 +115,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px soli
     <h3 class="bn">Vacation trips (ছুটিতে বাড়ি যাওয়া)</h3>
     <p class="bn">অফিসের নির্দেশে রোস্টার যে কোন সময় পরিবর্তন হতে পারে। — প্রশাসক/কর্মকর্তা, পরিবহন দপ্তর, শাবিপ্রবি, সিলেট</p>
   </details>
+  <p class="fb"><a href="https://fb.com/ashrafulishti" target="_blank" rel="noopener noreferrer">Report a problem or suggest something</a></p>
 </main>
 
 <script>
@@ -304,7 +307,7 @@ const TR = {T:"Tangua Express",P:"Paharika",J:"Jayantika",U:"Udayan",Up:"Upaban"
 const VR = {
   R:"Madina Market,Subid Bazar,Rikabi Bazar,Chouhatta,Kumarpara,Naiorpul,Kadamtali",
   A:"Madina Market,Subid Bazar,Amberkhana,Eidgah,Kumarpara,Naiorpul,Kadamtali",
-  C:"Madina Market,Subid Bazar,Amberkhana,Chouhatta,Kumarpara,Naiorpul,Kadamtali"
+  C:"Madina Market,Subid Bazar,Amberkhana,Eidgah,Chouhatta,Kumarpara,Naiorpul,Kadamtali"
 };
 const VEND = { r:["Rail Station"], b:["Bus Station","Rail Station"], k:["Bus Station"] };
 // date | direction | label | lines (bus|time|route|end|train|train time)  [return trips: bus|time|route|train|train time]
